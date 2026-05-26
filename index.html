@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESG 永續發展儀表板</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Mono:wght@300;400&family=Noto+Serif+TC:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #0b0f0e;
+      --surface:   #111815;
+      --card:      #141e1a;
+      --border:    rgba(108, 191, 142, 0.15);
+      --accent:    #6cbf8e;
+      --accent2:   #b8e0a6;
+      --gold:      #c9a84c;
+      --text:      #e8ede9;
+      --muted:     #6b7d71;
+      --glow:      rgba(108, 191, 142, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Background texture ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 10%, rgba(108,191,142,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 90% 80%, rgba(201,168,76,0.05) 0%, transparent 55%),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 39px,
+          rgba(108,191,142,0.03) 39px,
+          rgba(108,191,142,0.03) 40px
+        );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative; z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 48px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 16px;
+    }
+
+    .brand-icon {
+      width: 44px; height: 44px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, rgba(108,191,142,0.1), transparent);
+      box-shadow: 0 0 20px rgba(108,191,142,0.15), inset 0 0 12px rgba(108,191,142,0.08);
+    }
+
+    .brand-text {
+      display: flex; flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .topbar-right {
+      display: flex; align-items: center; gap: 24px;
+    }
+
+    .status-dot {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    .badge {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      padding: 4px 12px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--muted);
+      text-transform: uppercase;
+      background: rgba(108,191,142,0.04);
+    }
+
+    /* ── Hero headline ── */
+    .hero {
+      margin-bottom: 40px;
+      animation: fadeUp 0.9s 0.1s ease both;
+    }
+
+    .hero-eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 28px; height: 1px;
+      background: var(--accent);
+    }
+
+    .hero-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 300;
+      line-height: 1.25;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .hero-title strong {
+      font-weight: 600;
+      color: var(--accent2);
+    }
+
+    .hero-desc {
+      margin-top: 14px;
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 560px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Metrics row ── */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.9s 0.2s ease both;
+    }
+
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .metric-card:hover { border-color: rgba(108,191,142,0.35); transform: translateY(-2px); }
+    .metric-card:hover::before { opacity: 1; }
+
+    .metric-label {
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      font-weight: 300;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .metric-unit {
+      font-size: 11px;
+      color: var(--accent);
+      margin-left: 4px;
+    }
+
+    .metric-tag {
+      margin-top: 8px;
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+
+    .metric-tag.warn { color: var(--gold); }
+
+    /* ── Main frame card ── */
+    .frame-section {
+      animation: fadeUp 0.9s 0.3s ease both;
+    }
+
+    .frame-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .frame-title {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .frame-title::before {
+      content: '//';
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    .frame-controls {
+      display: flex; gap: 8px;
+    }
+
+    .ctrl {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .ctrl-r { background: #ff5f57; }
+    .ctrl-y { background: #febc2e; }
+    .ctrl-g { background: #28c840; }
+
+    .frame-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      box-shadow:
+        0 4px 40px rgba(0,0,0,0.4),
+        0 0 0 1px rgba(108,191,142,0.05),
+        inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    .frame-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 100% 50% at 50% 0%, var(--glow), transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+
+    iframe {
+      display: block;
+      width: 100%;
+      height: 520px;
+      border: none;
+      position: relative; z-index: 1;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeUp 0.9s 0.45s ease both;
+    }
+
+    .footer-left {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      line-height: 1.8;
+    }
+
+    .footer-left span {
+      color: var(--accent);
+    }
+
+    .footer-tags {
+      display: flex; gap: 8px;
+    }
+
+    .tag {
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--muted);
+      background: rgba(108,191,142,0.03);
+    }
+
+    .tag.active {
+      border-color: rgba(108,191,142,0.4);
+      color: var(--accent);
+      background: rgba(108,191,142,0.07);
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.35; }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 680px) {
+      .metrics { grid-template-columns: 1fr; }
+      .topbar-right { display: none; }
+      iframe { height: 420px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🌿</div>
+      <div class="brand-text">
+        <span class="brand-title">ESG Insight</span>
+        <span class="brand-sub">Sustainability Analytics Platform</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-dot">
+        <span class="dot"></span>
+        <span>即時監測中</span>
+      </div>
+      <div class="badge">2026 報告</div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-eyebrow">永續發展績效評估</div>
+    <h1 class="hero-title">
+      企業 <strong>ESG 指標</strong><br />智能分析儀表板
+    </h1>
+    <p class="hero-desc">
+      整合環境、社會與公司治理三大面向，透過 RAG 模型評估技術，
+      提供即時、準確的永續發展績效洞察，協助企業實現淨零目標。
+    </p>
+  </section>
+
+  <!-- Metrics row -->
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-label">環境評分 Environmental</div>
+      <div class="metric-value">E<span class="metric-unit">─ Score</span></div>
+      <div class="metric-tag">碳排放 ／ 能源效率</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">社會責任 Social</div>
+      <div class="metric-value">S<span class="metric-unit">─ Score</span></div>
+      <div class="metric-tag">勞工權益 ／ 社區影響</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">公司治理 Governance</div>
+      <div class="metric-value">G<span class="metric-unit">─ Score</span></div>
+      <div class="metric-tag warn">資訊透明 ／ 風險管理</div>
+    </div>
+  </div>
+
+  <!-- Dashboard iframe -->
+  <section class="frame-section">
+    <div class="frame-header">
+      <div class="frame-title">互動式分析模組</div>
+      <div class="frame-controls">
+        <div class="ctrl ctrl-r"></div>
+        <div class="ctrl ctrl-y"></div>
+        <div class="ctrl ctrl-g"></div>
+      </div>
+    </div>
+    <div class="frame-card">
+      <iframe
+        src="https://zxh0314-20260517gradio-raggas-evaluation-index.hf.space"
+        frameborder="0"
+        loading="lazy"
+        title="ESG RAG 評估儀表板"
+        allow="accelerometer; clipboard-write; encrypted-media"
+      ></iframe>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-left">
+      Powered by <span>RAG Evaluation Engine</span> ／ 資料更新頻率：每日<br />
+      © 2026 ESG Insight Platform ─ 永續資訊揭露標準 GRI ／ TCFD
+    </div>
+    <div class="footer-tags">
+      <div class="tag active">ESG</div>
+      <div class="tag active">GRI</div>
+      <div class="tag">TCFD</div>
+      <div class="tag">SDGs</div>
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>
